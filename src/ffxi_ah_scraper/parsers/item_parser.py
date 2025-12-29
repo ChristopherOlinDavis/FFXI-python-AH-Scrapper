@@ -35,6 +35,8 @@ class ItemParser(HTMLParser):
                 "price_data": self._extract_price_data(),
                 "stock_data": self._extract_stock_data(),
                 "server_data": self._extract_server_data(),
+                "vendor_prices": self._extract_vendor_prices(),
+                "external_links": self._extract_external_links(),
                 "last_updated": datetime.now().isoformat(),
             }
 
@@ -254,3 +256,65 @@ class ItemParser(HTMLParser):
         except Exception as e:
             logger.error(f"Error extracting search results: {str(e)}")
             return []
+
+    def _extract_vendor_prices(self) -> List[Dict[str, Any]]:
+        """
+        Extract NPC vendor prices from the bazaar table
+
+        Returns:
+            List of vendor dictionaries with name, zone, and price
+        """
+        vendors = []
+
+        # Find the vendor prices table
+        vendor_table = self.soup.find("table", class_="tbl-item-bazaar")
+        if not vendor_table:
+            return vendors
+
+        # Skip header rows and extract vendor data
+        for row in vendor_table.find_all("tr"):
+            cells = row.find_all("td")
+            if len(cells) >= 3:
+                # Skip header row
+                if cells[0].get_text(strip=True) in ["Name", "Vendor Prices"]:
+                    continue
+
+                vendor = {
+                    "npc_name": cells[0].get_text(strip=True),
+                    "zone": cells[1].get_text(strip=True),
+                    "price": self._parse_price(cells[2].get_text(strip=True)),
+                }
+
+                # Only add if we have valid data
+                if vendor["npc_name"] and vendor["zone"]:
+                    vendors.append(vendor)
+
+        return vendors
+
+    def _extract_external_links(self) -> Dict[str, str]:
+        """
+        Extract external wiki/database links
+
+        Returns:
+            Dictionary with wiki names as keys and URLs as values
+        """
+        links = {}
+
+        # Find the Info row that contains external links
+        for row in self.find_elements("table.stdtbl tr"):
+            cells = row.find_all("td")
+            if len(cells) >= 2 and cells[0].get_text(strip=True) == "Info":
+                # Extract all links from the second cell
+                for link in cells[1].find_all("a", href=True):
+                    link_text = link.get_text(strip=True)
+                    link_url = link["href"]
+
+                    # Map link text to standardized names
+                    if "Wiki" in link_text and "BG" in link_text:
+                        links["bg_wiki"] = link_url
+                    elif "Wiki" in link_text or "clopedia" in link_text:
+                        links["ffxiclopedia"] = link_url
+                    elif "FFXIDB" in link_text:
+                        links["ffxidb"] = link_url
+
+        return links
