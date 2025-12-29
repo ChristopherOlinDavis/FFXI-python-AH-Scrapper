@@ -43,6 +43,7 @@ data/raw/*.html
 data/raw/*.json
 data/processed/*.csv
 data/processed/*.json
+data/processed/*.txt
 *.db
 *.sqlite
 

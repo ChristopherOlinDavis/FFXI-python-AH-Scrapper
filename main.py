@@ -119,42 +119,56 @@ def main():
         if export_format in ["csv", "both"]:
             csv_exporter = CSVExporter(output_dir)
 
-        # Example: Scrape item data
-        # NOTE: Update these URLs with actual FFXI AH URLs
+        # Example: Scrape item data from ffxiah.com
         with ScraperClass(config) as scraper:
-            # Example 1: Scrape a specific item
-            # item_url = f"{config['urls']['base_url']}/item/4096"
-            # item_data = scrape_item(
-            #     scraper,
-            #     item_url,
-            #     save_html=config.get("export", {}).get("save_raw_html", True)
-            # )
-            #
-            # if item_data and json_exporter:
-            #     json_exporter.export_single(item_data, "example_item")
-            #
-            # if item_data and csv_exporter:
-            #     csv_exporter.export_single(item_data, "example_item")
+            # Example 1: Scrape a specific item (Warrior Die)
+            item_url = "https://www.ffxiah.com/item/5477/warrior-die"
+            logger.info(f"Scraping example item: {item_url}")
 
-            # Example 2: Scrape search results and then each item
-            # search_url = f"{config['urls']['base_url']}/browse?q=potion"
-            # items = scrape_search_results(scraper, search_url)
+            item_data = scrape_item(
+                scraper,
+                item_url,
+                save_html=config.get("export", {}).get("save_raw_html", True)
+            )
+
+            if item_data:
+                logger.info(f"Successfully scraped: {item_data.get('item_name')}")
+                logger.info(f"  - Item ID: {item_data.get('item_id')}")
+                logger.info(f"  - Category: {item_data.get('category')}")
+                logger.info(f"  - Median Price: {item_data.get('stock_data', {}).get('median_price'):,} gil")
+                logger.info(f"  - Stock: {item_data.get('stock_data', {}).get('current_stock')}")
+                logger.info(f"  - Sales Rate: {item_data.get('stock_data', {}).get('sales_rate')}")
+
+                if json_exporter:
+                    json_exporter.export_single(item_data, "warrior_die")
+                    logger.info("Exported to JSON")
+
+                if csv_exporter:
+                    csv_exporter.export_single(item_data, "warrior_die")
+                    logger.info("Exported to CSV")
+            else:
+                logger.error("Failed to scrape item")
+
+            # Example 2: Uncomment to scrape multiple items
+            # dice_urls = [
+            #     "https://www.ffxiah.com/item/5477/warrior-die",
+            #     "https://www.ffxiah.com/item/5478/monk-die",
+            #     "https://www.ffxiah.com/item/5479/white-mage-die",
+            # ]
             #
             # all_items_data = []
-            # for item in items[:5]:  # Limit to first 5 items as example
-            #     item_url = f"{config['urls']['base_url']}{item['url']}"
-            #     item_data = scrape_item(scraper, item_url)
+            # for item_url in dice_urls:
+            #     item_data = scrape_item(scraper, item_url, save_html=True)
             #     if item_data:
             #         all_items_data.append(item_data)
             #
             # if all_items_data and json_exporter:
-            #     json_exporter.export(all_items_data, "scraped_items")
+            #     json_exporter.export(all_items_data, "dice_items")
             #
             # if all_items_data and csv_exporter:
-            #     csv_exporter.export(all_items_data, "scraped_items")
+            #     csv_exporter.export(all_items_data, "dice_items")
 
-            logger.info("Scraping complete! Update main.py with actual URLs to begin scraping.")
-            logger.info("Example code is commented out above.")
+            logger.info("Scraping complete!")
 
         logger.info("=" * 60)
         logger.info("FFXI Auction House Scraper Finished")
