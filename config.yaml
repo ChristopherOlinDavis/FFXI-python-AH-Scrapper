@@ -1,0 +1,73 @@
+# FFXI Auction House Scraper Configuration
+
+# Scraper Settings
+scraper:
+  # Browser type: 'selenium' or 'playwright'
+  browser_type: "playwright"
+
+  # Run browser in headless mode
+  headless: true
+
+  # Browser timeout in milliseconds
+  timeout: 30000
+
+  # Delay between requests (seconds) to avoid rate limiting
+  request_delay: 2
+
+  # Maximum retries for failed requests
+  max_retries: 3
+
+  # User agent string (optional, leave empty for default)
+  user_agent: ""
+
+# FFXI AH URLs
+# Note: These are placeholder URLs - update with actual FFXI AH endpoints
+urls:
+  # Base URL for the auction house
+  base_url: "https://www.ffxiah.com"
+
+  # Item search endpoint
+  item_search: "/browse"
+
+  # Item details endpoint pattern
+  item_details: "/item/{item_id}"
+
+# Data Export Settings
+export:
+  # Output directory for scraped data
+  output_dir: "data/processed"
+
+  # Export format: 'json', 'csv', or 'both'
+  format: "both"
+
+  # Whether to save raw HTML
+  save_raw_html: true
+
+  # Raw HTML directory
+  raw_html_dir: "data/raw"
+
+# Logging Settings
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: "INFO"
+
+  # Log file path
+  log_file: "logs/scraper.log"
+
+  # Log rotation (size in MB)
+  rotation: "10 MB"
+
+  # Log retention (days)
+  retention: "30 days"
+
+# Data Fields to Extract
+fields:
+  - item_id
+  - item_name
+  - category
+  - price
+  - stock
+  - seller
+  - server
+  - last_updated
+  - description
