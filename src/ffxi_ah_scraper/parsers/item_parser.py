@@ -47,87 +47,149 @@ class ItemParser(HTMLParser):
 
     def _extract_item_id(self) -> str:
         """Extract item ID from the page"""
-        # This is a placeholder implementation
-        # Update selectors based on actual FFXI AH HTML structure
-        item_id = self.get_attribute("meta[property='og:url']", "content")
-        if item_id and "/" in item_id:
-            return item_id.split("/")[-1]
+        # Try to extract from image src (icon URL contains item ID)
+        img_src = self.get_attribute("img.img_border", "src")
+        if img_src and "/icon/" in img_src:
+            # Extract ID from URL like: https://static.ffxiah.com/images/icon/5477.png
+            return img_src.split("/icon/")[-1].replace(".png", "")
         return ""
 
     def _extract_item_name(self) -> str:
-        """Extract item name"""
-        # Update selector based on actual HTML structure
-        name = self.get_text("h1.item-name")
+        """Extract item name from ffxiah.com"""
+        # Item name is in: <span class="item-name"><span>Warrior Die</span></span>
+        name = self.get_text(".item-name span")
         if not name:
-            name = self.get_text("meta[property='og:title']")
-        return name
+            # Fallback to h1 tag
+            name = self.get_text("h1")
+        return name.strip() if name else ""
 
     def _extract_category(self) -> str:
-        """Extract item category"""
-        # Update selector based on actual HTML structure
-        return self.get_text(".item-category")
+        """Extract item category from breadcrumb"""
+        # Category is the last item in breadcrumb before the item page
+        # Format: Root » Scrolls » Dice
+        breadcrumb_links = self.find_elements("table.stdtbl tr td[colspan='2'] a")
+        if len(breadcrumb_links) >= 2:
+            # Return the last category (not Root)
+            return breadcrumb_links[-1].get_text(strip=True)
+        return ""
 
     def _extract_description(self) -> str:
-        """Extract item description"""
-        # Update selector based on actual HTML structure
-        return self.get_text(".item-description")
+        """Extract item description/stats"""
+        # Description is in: <span class="item-stats">...</span>
+        desc = self.get_text(".item-stats")
+        return desc.strip() if desc else ""
 
     def _extract_price_data(self) -> List[Dict[str, Any]]:
         """
-        Extract price information
+        Extract price information from ffxiah.com sales history
 
         Returns:
             List of price data dictionaries
         """
-        # This is a placeholder - update based on actual HTML structure
-        price_table = self.extract_table_data("table.price-table")
-
         prices = []
-        for row in price_table:
-            price_entry = {
-                "server": row.get("Server", ""),
-                "price": self._parse_price(row.get("Price", "0")),
-                "stock": self._parse_number(row.get("Stock", "0")),
-                "seller": row.get("Seller", ""),
-                "timestamp": row.get("Last Updated", ""),
-            }
-            prices.append(price_entry)
+
+        # Extract median price
+        median_text = ""
+        for row in self.find_elements("table.stdtbl tr"):
+            cells = row.find_all("td")
+            if len(cells) >= 2 and cells[0].get_text(strip=True) == "Median":
+                median_text = cells[1].get_text(strip=True)
+                break
+
+        # Extract sales history from table.tbl-sales
+        sales_rows = self.find_elements("table.tbl-sales tr.sales-row")
+        for row in sales_rows:
+            cells = row.find_all("td")
+            if len(cells) >= 4:
+                price_entry = {
+                    "date": cells[0].get_text(strip=True),
+                    "seller": cells[1].get_text(strip=True),
+                    "buyer": cells[2].get_text(strip=True),
+                    "price": self._parse_price(cells[3].get_text(strip=True)),
+                }
+                prices.append(price_entry)
 
         return prices
 
-    def _extract_stock_data(self) -> Dict[str, int]:
+    def _extract_stock_data(self) -> Dict[str, Any]:
         """
-        Extract stock information across servers
+        Extract stock information and price statistics
 
         Returns:
-            Dictionary mapping servers to stock counts
+            Dictionary with stock count and price statistics
         """
-        # Placeholder implementation
-        stock_data = {}
+        stock_data = {
+            "current_stock": 0,
+            "median_price": 0,
+            "min_price": 0,
+            "max_price": 0,
+            "average_price": 0,
+            "last_price": 0,
+            "sales_rate": "",
+            "sales_per_day": 0.0,
+        }
 
-        # Update selector based on actual HTML structure
-        stock_elements = self.find_elements(".stock-info")
+        # Extract current stock
+        stock_span = self.soup.find("span", class_="stock")
+        if stock_span:
+            stock_data["current_stock"] = self._parse_number(stock_span.get_text(strip=True))
 
-        for element in stock_elements:
-            server = element.select_one(".server-name")
-            stock = element.select_one(".stock-count")
+        # Extract sales rate
+        rate_span = self.soup.find("span", class_="sales-rate")
+        if rate_span:
+            stock_data["sales_rate"] = rate_span.get_text(strip=True)
 
-            if server and stock:
-                server_name = server.get_text(strip=True)
-                stock_count = self._parse_number(stock.get_text(strip=True))
-                stock_data[server_name] = stock_count
+        # Extract sales per day
+        sales_per_day_span = self.soup.find("span", id="sales-per-day")
+        if sales_per_day_span:
+            try:
+                stock_data["sales_per_day"] = float(sales_per_day_span.get_text(strip=True))
+            except ValueError:
+                pass
+
+        # Extract price statistics from the calculations table
+        calc_table = self.soup.find("table", class_="tbl-item-calcs")
+        if calc_table:
+            for row in calc_table.find_all("tr"):
+                cells = row.find_all("td")
+                if len(cells) >= 2:
+                    label = cells[0].get_text(strip=True)
+                    value = self._parse_price(cells[1].get_text(strip=True))
+
+                    if label == "Max":
+                        stock_data["max_price"] = value
+                    elif label == "Min":
+                        stock_data["min_price"] = value
+                    elif label == "Average":
+                        stock_data["average_price"] = value
+                    elif label == "Last":
+                        stock_data["last_price"] = value
+
+        # Extract median price
+        for row in self.find_elements("table.stdtbl tr"):
+            cells = row.find_all("td")
+            if len(cells) >= 2 and cells[0].get_text(strip=True) == "Median":
+                stock_data["median_price"] = self._parse_price(cells[1].get_text(strip=True))
+                break
 
         return stock_data
 
     def _extract_server_data(self) -> List[str]:
         """
-        Extract list of servers where item is available
+        Extract list of available servers
 
         Returns:
-            List of server names
+            List of server names from the server select dropdown
         """
-        # Update selector based on actual HTML structure
-        return self.extract_list_data(".server-list", ".server-item")
+        servers = []
+        server_select = self.soup.find("select", id="ffxi-main-server-select")
+        if server_select:
+            for option in server_select.find_all("option"):
+                server_name = option.get_text(strip=True)
+                if server_name and server_name != "Inactive":
+                    servers.append(server_name)
+
+        return servers
 
     def _parse_price(self, price_str: str) -> int:
         """
