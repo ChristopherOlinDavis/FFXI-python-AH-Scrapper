@@ -1,0 +1,88 @@
+# White Mage Spells - Complete List
+# Format: item_id,item_name,spell_level
+# Source: FFXIAH item IDs
+
+# Healing Spells
+4607,Cure,1
+4608,Cure II,11
+4609,Cure III,21
+4610,Cure IV,41
+4611,Cure V,61
+4612,Cure VI,90
+4870,Curaga,16
+4871,Curaga II,31
+4872,Curaga III,51
+4873,Curaga IV,71
+4874,Curaga V,99
+
+# Regen Spells
+4715,Regen,21
+4716,Regen II,44
+4717,Regen III,66
+4718,Regen IV,88
+5072,Regen V,99
+
+# Status Removal
+4588,Poisona,12
+4589,Paralyna,14
+4590,Blindna,16
+4591,Silena,18
+4592,Stona,24
+4593,Viruna,30
+4594,Cursna,32
+4870,Erase,32
+
+# Protection Spells
+4613,Protect,7
+4614,Protect II,27
+4615,Protect III,47
+4616,Protect IV,63
+4617,Protect V,99
+4618,Shell,17
+4619,Shell II,37
+4620,Shell III,57
+4621,Shell IV,68
+4622,Shell V,99
+
+# Enhancement Spells
+4603,Haste,40
+4604,Haste II,96
+4623,Blink,4
+4624,Stoneskin,28
+4625,Aquaveil,46
+4626,Auspice,75
+4627,Boost-STR,5
+4628,Boost-DEX,5
+4629,Boost-VIT,5
+4630,Boost-AGI,5
+4631,Boost-INT,5
+4632,Boost-MND,5
+4633,Boost-CHR,5
+
+# Divine Magic
+4647,Dia,3
+4648,Dia II,36
+4649,Dia III,65
+4650,Diaga,50
+4651,Banish,5
+4652,Banish II,30
+4653,Banish III,65
+4654,Banishga,40
+4655,Holy,60
+4656,Holy II,99
+
+# Teleport Spells
+4731,Teleport-Holla,20
+4732,Teleport-Dem,20
+4733,Teleport-Mea,20
+4734,Teleport-Altep,35
+4735,Teleport-Yhoat,35
+4736,Teleport-Vahzl,35
+
+# Raise Spells
+4637,Raise,25
+4638,Raise II,56
+4639,Raise III,70
+4640,Reraise,25
+4641,Reraise II,56
+4642,Reraise III,70

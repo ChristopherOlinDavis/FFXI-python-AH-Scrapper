@@ -1,0 +1,26 @@
+# FFXI Item List for Batch Scraping
+# Format: item_id,item_name
+#
+# Dice (Corsair)
+5477,Warrior Die
+5478,Monk Die
+5479,White Mage Die
+5480,Black Mage Die
+5481,Red Mage Die
+5482,Thief Die
+5483,Paladin Die
+5484,Dark Knight Die
+5485,Beastmaster Die
+5486,Bard Die
+5487,Ranger Die
+5488,Samurai Die
+5489,Ninja Die
+5490,Dragoon Die
+5491,Summoner Die
+5492,Blue Mage Die
+5493,Corsair Die
+5494,Puppetmaster Die
+5495,Dancer Die
+5496,Scholar Die
+5497,Geomancer Die
+5498,Rune Fencer Die
